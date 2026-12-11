@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CanchaFácil CL · Reserva de canchas de futbolito</title>
+<meta name="claude:search" content="Sistema web de reservas de canchas de futbolito para recintos pequeños en Chile. El cliente consulta bloques libres, crea cuenta, reserva y cancela; el administrador gestiona canchas, bloqueos y agenda. Prototipo académico en verde y grafito, parecido a un calendario de arriendo de canchas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f2f5f1;--sf:#fff;--tx:#1d2420;--mu:#55615a;--ln:#cfd9d1;--gr:#1b7a4b;--on:#fff;--go:#8a6500;--gb:#fff3cf;--rd:#a8231b;--rb:#fde7e5;--lb:#e0f2e8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1612;--sf:#18211c;--tx:#e8efe9;--mu:#9fb0a5;--ln:#2c3a32;--gr:#41c283;--on:#07130d;--go:#e3b341;--gb:#3a3114;--rd:#ff9a90;--rb:#3b1c1a;--lb:#163527;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1612;--sf:#18211c;--tx:#e8efe9;--mu:#9fb0a5;--ln:#2c3a32;--gr:#41c283;--on:#07130d;--go:#e3b341;--gb:#3a3114;--rd:#ff9a90;--rb:#3b1c1a;--lb:#163527;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 1rem/1.5 "DM Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.1;margin:0 0 .5rem}
+h1{font-size:clamp(2rem,6vw,3.2rem)}h2{font-size:1.7rem}h3{font-size:1.3rem}
+.wrap{max-width:960px;margin:auto;padding:0 1rem}
+header{background:#0a2a1c;color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;padding-top:.7rem;padding-bottom:.7rem}
+.brand{display:flex;align-items:center;gap:.5rem;font:700 1.5rem "Barlow Condensed",sans-serif;color:#fff;text-decoration:none}
+#nav{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;margin-left:auto}
+#nav a,.lk{color:#fff;text-decoration:none;padding:.4rem .2rem;border-bottom:3px solid transparent;background:none;border-top:0;border-left:0;border-right:0;font:inherit;cursor:pointer}
+#nav a[aria-current]{border-bottom-color:#e3b341}
+.who{opacity:.8;font-size:.9rem}
+.hero{position:relative;overflow:hidden;background:#0e3b27;color:#fff;padding:1.8rem 0 1.4rem}
+.hero::before{content:"";position:absolute;right:-60px;top:-70px;width:280px;height:280px;border:3px solid rgba(255,255,255,.14);border-radius:50%}
+.hero::after{content:"";position:absolute;right:79px;top:0;bottom:0;width:3px;background:rgba(255,255,255,.14)}
+.hero .wrap{position:relative;z-index:1}.hero p{margin:0 0 1rem;max-width:44ch}
+.ctl{display:flex;flex-wrap:wrap;gap:.8rem}
+label{display:flex;flex-direction:column;gap:.25rem;font-size:.9rem;font-weight:500}
+select,input{font:inherit;padding:.55rem .6rem;border:1.5px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--tx);min-height:44px;min-width:0}
+.hero select,.hero input{color:var(--tx)}
+.pad{padding-top:1.4rem;padding-bottom:2rem}
+.mu{color:var(--mu)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;list-style:none;padding:0;margin:1rem 0 0}
+.slot{display:flex;flex-direction:column;gap:.5rem;padding:.8rem;border:2px solid var(--ln);border-radius:10px;background:var(--sf);min-height:110px}
+.slot b{font-size:1.1rem}.slot span{font-size:.9rem;flex:1}
+.free{border-color:var(--gr)}.free span{color:var(--gr);font-weight:700}
+.busy{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.mine{background:var(--gr);color:var(--on);border-color:var(--gr)}
+.blk{border-style:dashed;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--ln) 6px 8px)}
+.past{opacity:.6;border-style:dotted}
+.bt,.bt2{font:700 .95rem "DM Sans",sans-serif;border-radius:8px;padding:.55rem 1rem;min-height:44px;cursor:pointer;border:2px solid var(--gr)}
+.bt{background:var(--gr);color:var(--on)}.bt2{background:transparent;color:var(--gr)}
+.mine .bt,.busy .bt{background:var(--sf);color:var(--tx);border-color:var(--sf)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.card{background:var(--sf);border:1.5px solid var(--ln);border-radius:12px;padding:1rem;margin:0 0 .8rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between}
+.tag{display:inline-block;padding:.1rem .6rem;border-radius:99px;font-size:.85rem;font-weight:700;border:1.5px solid var(--ln)}
+.t-v{background:var(--lb);color:var(--gr);border-color:var(--gr)}.t-c{background:var(--rb);color:var(--rd);border-color:var(--rd)}
+.note{margin:1rem auto 0;max-width:928px;padding:.7rem 1rem;border-radius:8px;font-weight:500;background:var(--lb);border:1.5px solid var(--gr)}
+.note.err{background:var(--rb);border-color:var(--rd);color:var(--rd)}.note.info{background:var(--gb);border-color:var(--go);color:var(--tx)}
+.tabs{display:flex;gap:.5rem;margin:0 0 1rem}.tabs .on{background:var(--gr);color:var(--on)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{text-align:left;padding:.55rem .6rem;border-bottom:1.5px solid var(--ln);vertical-align:middle}
+.crow{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}.crow label{flex:1 1 130px}
+.auth{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+form.f{display:flex;flex-direction:column;gap:.8rem}
+.code{font:700 2.4rem "Barlow Condensed",sans-serif;letter-spacing:.08em;color:var(--gr)}
+dialog{border:2px solid var(--gr);border-radius:12px;background:var(--sf);color:var(--tx);max-width:420px;width:calc(100% - 2rem)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+footer{color:var(--mu);font-size:.85rem;padding-bottom:2rem}
+</style></head>
+<body>
+<header><div class="wrap"><a class="brand" href="#reservar"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="24" rx="4" fill="#1b7a4b" stroke="#fff" stroke-width="2"/><path d="M10 2v6M22 2v6" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="18" r="6" fill="#fff"/><path d="M16 14l3 2.2-1.1 3.5h-3.8L13 16.2z" fill="#0a2a1c"/></svg>CanchaFácil CL</a><nav id="nav" aria-label="Principal"></nav></div></header>
+<main id="app"></main>
+<div class="wrap"><footer><p>Prototipo académico del ramo TI3043. Los datos se guardan solo en este navegador. La tarifa es informativa: la plataforma no procesa pagos ni guarda tarjetas.</p></footer></div>
+<dialog id="dlg"></dialog>
+<script>
+const K='cf-db',S='cf-ses',mem={};
+const st={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0'),money=n=>'$'+Number(n).toLocaleString('es-CL');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fechaL=f=>new Date(f+'T12:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
+const start=r=>new Date(r.f+'T'+pad(r.h)+':00'),hr=h=>pad(h)+':00–'+pad(h+1)+':00';
+function load(){let d=null;try{d=JSON.parse(st.get(K))}catch(e){}
+ return d&&d.v===1?d:{v:1,users:[],cfg:{antic:2},bloqueos:[],reservas:[],canchas:[{id:'c1',nombre:'Cancha 1 · Pasto sintético',tarifa:28000,ini:16,fin:23,activa:true},{id:'c2',nombre:'Cancha 2 · Techada',tarifa:32000,ini:16,fin:23,activa:true}]}}
+const save=()=>st.set(K,JSON.stringify(db));
+let db=load(),ses=st.get(S),note=null,pend=null,last=null,at='agenda';
+const sel={c:null,f:iso(new Date())},asel={c:null,f:iso(new Date())};
+const me=()=>db.users.find(u=>u.id===ses),uu=id=>db.users.find(x=>x.id===id)||{nombre:'(usuario)',email:''};
+async function hash(p,salt){const b=new TextEncoder().encode(salt+p);if(window.crypto&&crypto.subtle){const h=await crypto.subtle.digest('SHA-256',b);return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(const x of b)h=(h*33^x)>>>0;return 'w'+h}
+async function seed(){if(!db.users.some(u=>u.rol==='admin')){const salt=rnd(8);db.users.push({id:'u0',nombre:'Encargado',email:'admin@canchafacil.cl',rol:'admin',salt,hash:await hash('admin123',salt)});save()}}
+const msg=(t,k='ok')=>{note={t,k}};
+const R=()=>(location.hash||'#reservar').slice(1);
+function go(r){if(location.hash==='#'+r)render();else location.hash=r}
+function ask(title,body,ok){return new Promise(res=>{const d=$('#dlg');d.returnValue='';d.innerHTML=`<form method="dialog" class="f"><h3>${title}</h3><p>${body}</p><div class="row"><button value="n" class="bt2">Volver</button><button value="y" class="bt">${ok}</button></div></form>`;d.onclose=()=>res(d.returnValue==='y');d.showModal()})}
+function slotInfo(c,f,h){return{b:db.bloqueos.find(x=>x.c===c.id&&x.f===f&&x.h===h),r:db.reservas.find(x=>x.c===c.id&&x.f===f&&x.h===h&&x.e==='vigente'),past:new Date(f+'T'+pad(h)+':00')<=new Date()}}
+function reservar(cid,f,h){db=load();const u=me(),c=db.canchas.find(x=>x.id===cid);
+ if(!u)return{err:'Inicia sesión para reservar.'};
+ if(!c||!c.activa)return{err:'Esa cancha no está disponible.'};
+ const s=slotInfo(c,f,h);
+ if(s.past)return{err:'No se puede reservar una hora que ya pasó.'};
+ if(s.b)return{err:'El recinto deshabilitó ese bloque.'};
+ if(s.r)return{err:'Otra persona reservó ese bloque hace un instante. Elige otra hora.'};
+ const r={id:rnd(6),cod:'CF-'+rnd(5),u:u.id,c:cid,f,h,e:'vigente',t:Date.now()};db.reservas.push(r);save();return{r}}
+async function pedir(cid,f,h){const c=db.canchas.find(x=>x.id===cid);
+ if(!me()){pend={c:cid,f,h};msg('Inicia sesión o crea tu cuenta para confirmar la reserva.','info');return go('ingreso')}
+ if(!await ask('Confirmar reserva',`${esc(c.nombre)}<br>${fechaL(f)}, ${hr(h)}<br>Tarifa informativa: ${money(c.tarifa)}, se paga en el recinto.`,'Confirmar reserva'))return;
+ const x=reservar(cid,f,h);if(x.err){msg(x.err,'err');return render()}
+ last=x.r;go('confirmacion')}
+function slots(c){let o='';for(let h=c.ini;h<c.fin;h++){const{b,r,past}=slotInfo(c,sel.f,h);let k,l,a='';
+ if(r&&r.u===ses){k='mine';l='● Tu reserva '+r.cod}else if(r){k='busy';l='■ Reservada'}else if(b){k='blk';l='✕ No disponible'}else if(past){k='past';l='Hora pasada'}else{k='free';l='○ Libre';a=`<button class="bt" data-a="pedir" data-c="${c.id}" data-f="${sel.f}" data-h="${h}">Reservar</button>`}
+ o+=`<li class="slot ${k}"><b>${hr(h)}</b><span>${l}</span>${a}</li>`}return o}
+function vReservar(){const cs=db.canchas.filter(c=>c.activa),t=iso(new Date());
+ if(sel.f<t)sel.f=t;if(!cs.find(c=>c.id===sel.c))sel.c=cs[0]&&cs[0].id;const c=cs.find(x=>x.id===sel.c);
+ const body=c?`<h2>${fechaL(sel.f)}</h2><p class="mu">${esc(c.nombre)} · Tarifa informativa ${money(c.tarifa)} por hora.</p><ul class="slots">${slots(c)}</ul>`:'<p>No hay canchas publicadas. El administrador debe activar al menos una.</p>';
+ return `<section class="hero"><div class="wrap"><h1>Tu cancha, tu horario, sin enredos</h1><p>Mira qué bloques están libres y reserva en pocos pasos.</p><div class="ctl"><label>Cancha<select data-s="c">${cs.map(x=>`<option value="${x.id}" ${x.id===sel.c?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></label><label>Fecha<input type="date" data-s="f" value="${sel.f}" min="${t}"></label></div></div></section><section class="wrap pad">${body}</section>`}
+function vConf(){if(!last)return vMis();const c=db.canchas.find(x=>x.id===last.c)||{nombre:''};
+ return `<section class="wrap pad"><div class="card"><h2>Reserva confirmada</h2><p class="code">${last.cod}</p><p>${esc(c.nombre)}<br>${fechaL(last.f)}, ${hr(last.h)}</p><p class="mu">Muestra este código en el recinto. Puedes cancelar desde Mis reservas.</p><a class="bt" style="display:inline-block;text-decoration:none" href="#mis-reservas">Ver mis reservas</a></div></section>`}
+function vMis(){const u=me();if(!u){msg('Inicia sesión para ver tus reservas.','info');return vIngreso()}
+ const L=db.reservas.filter(r=>r.u===u.id).sort((a,b)=>(a.e<b.e?1:a.e>b.e?-1:0)||start(a)-start(b));
+ const items=L.map(r=>{const c=db.canchas.find(x=>x.id===r.c)||{nombre:'Cancha'},ok=start(r)-Date.now()>=db.cfg.antic*36e5,fut=start(r)>new Date();
+ const act=r.e!=='vigente'?'':!fut?'<span class="mu">Realizada</span>':ok?`<button class="bt2" data-a="cancel" data-id="${r.id}">Cancelar reserva</button>`:`<span class="mu">No se puede cancelar con menos de ${db.cfg.antic} h de anticipación.</span>`;
+ return `<article class="card row"><div><h3>${esc(c.nombre)}</h3><p>${fechaL(r.f)}, ${hr(r.h)}<br><span class="mu">Código ${r.cod}</span></p></div><div><span class="tag ${r.e==='vigente'?'t-v':'t-c'}">${r.e==='vigente'?'Vigente':'Cancelada'}</span><p>${act}</p></div></article>`}).join('');
+ return `<section class="wrap pad"><h2>Mis reservas</h2>${items||'<p>Aún no tienes reservas. Elige un bloque libre en <a href="#reservar">Reservar</a>.</p>'}</section>`}
+function vIngreso(){if(me())return vMis();
+ return `<section class="wrap pad"><h2>Ingresa para reservar</h2><div class="auth"><form class="card f" data-f="login"><h3>Ya tengo cuenta</h3><label>Correo<input name="email" type="email" required autocomplete="email"></label><label>Contraseña<input name="pw" type="password" required autocomplete="current-password"></label><button class="bt">Ingresar</button><p class="mu">Demo de administrador: admin@canchafacil.cl / admin123</p></form><form class="card f" data-f="registro"><h3>Crear cuenta</h3><label>Nombre<input name="nombre" required autocomplete="name"></label><label>Correo<input name="email" type="email" required autocomplete="email"></label><label>Contraseña (mínimo 6 caracteres)<input name="pw" type="password" minlength="6" required autocomplete="new-password"></label><button class="bt">Crear cuenta</button></form></div></section>`}
+function agenda(){const c=db.canchas.find(x=>x.id===asel.c)||db.canchas[0];if(!c)return '<p>Crea una cancha para ver la agenda.</p>';asel.c=c.id;let rows='';
+ for(let h=c.ini;h<c.fin;h++){const{b,r,past}=slotInfo(c,asel.f,h),d=`data-c="${c.id}" data-f="${asel.f}" data-h="${h}"`;let e,dt='',a='';
+ if(r){const w=uu(r.u);e='Reservada';dt=`${esc(w.nombre)} (${esc(w.email)}) · ${r.cod}`;a=`<button class="bt2" data-a="acancel" data-id="${r.id}">Cancelar reserva</button>`}
+ else if(b){e='Bloqueada';dt=esc(b.m);a=`<button class="bt2" data-a="desbloq" ${d}>Desbloquear</button>`}
+ else{e=past?'Libre (hora pasada)':'Libre';a=past?'':`<button class="bt2" data-a="bloq" ${d}>Bloquear por mantención</button>`}
+ rows+=`<tr><td>${hr(h)}</td><td><b>${e}</b></td><td>${dt}</td><td>${a}</td></tr>`}
+ const can=db.reservas.filter(r=>r.c===c.id&&r.f===asel.f&&r.e==='cancelada');
+ return `<div class="ctl"><label>Cancha<select data-s="ac">${db.canchas.map(x=>`<option value="${x.id}" ${x.id===c.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select></label><label>Fecha<input type="date" data-s="af" value="${asel.f}"></label></div><div class="tw card" style="margin-top:1rem"><table><thead><tr><th>Bloque</th><th>Estado</th><th>Detalle</th><th>Acción</th></tr></thead><tbody>${rows}</tbody></table></div><h3>Reservas canceladas de este día</h3>${can.length?can.map(r=>`<p>${hr(r.h)} · ${esc(uu(r.u).nombre)} · ${r.cod}</p>`).join(''):'<p class="mu">No hay reservas canceladas en esta fecha.</p>'}`}
+function canchasTab(){const row=c=>`<form class="card crow" data-f="cancha"><input type="hidden" name="id" value="${c?c.id:''}"><label>Nombre<input name="nombre" value="${c?esc(c.nombre):''}" required></label><label>Tarifa (CLP)<input name="tarifa" type="number" min="0" step="500" value="${c?c.tarifa:25000}"></label><label>Desde (hora)<input name="ini" type="number" min="0" max="23" value="${c?c.ini:16}"></label><label>Hasta (hora)<input name="fin" type="number" min="1" max="24" value="${c?c.fin:23}"></label>${c?`<span class="tag ${c.activa?'t-v':'t-c'}">${c.activa?'Publicada':'Desactivada'}</span>`:''}<button class="bt">${c?'Guardar':'Agregar cancha'}</button>${c?`<button type="button" class="bt2" data-a="toggle" data-id="${c.id}">${c.activa?'Desactivar':'Activar'}</button>`:''}</form>`;
+ return db.canchas.map(row).join('')+'<h3>Nueva cancha</h3>'+row(null)+`<h3>Regla de cancelación</h3><form class="card crow" data-f="reglas"><label>Horas mínimas de anticipación para cancelar<input name="antic" type="number" min="0" value="${db.cfg.antic}"></label><button class="bt">Guardar regla</button></form>`}
+function vAdmin(){const u=me();if(!u||u.rol!=='admin')return '<section class="wrap pad"><div class="card"><h2>Acceso denegado</h2><p>Esta sección es solo para el administrador del recinto.</p></div></section>';
+ return `<section class="wrap pad"><h2>Administración del recinto</h2><div class="tabs"><button class="bt2 ${at==='agenda'?'on':''}" data-a="tab" data-id="agenda">Agenda</button><button class="bt2 ${at==='canchas'?'on':''}" data-a="tab" data-id="canchas">Canchas y reglas</button></div>${at==='agenda'?agenda():canchasTab()}</section>`}
+function render(){const r=R(),u=me();
+ $('#nav').innerHTML=[['reservar','Reservar'],u&&['mis-reservas','Mis reservas'],u&&u.rol==='admin'&&['admin','Administración'],!u&&['ingreso','Ingresar']].filter(Boolean).map(([k,l])=>`<a href="#${k}" ${r===k?'aria-current="page"':''}>${l}</a>`).join('')+(u?`<span class="who">${esc(u.nombre)}</span><button class="lk" data-a="salir">Salir</button>`:'');
+ const v={reservar:vReservar,'mis-reservas':vMis,admin:vAdmin,ingreso:vIngreso,confirmacion:vConf}[r]||vReservar,h=v(),n=note;note=null;
+ app.innerHTML=(n?`<p class="note ${n.k}" role="status">${esc(n.t)}</p>`:'')+h}
+function entrar(u){ses=u.id;st.set(S,ses);if(pend){const p=pend;pend=null;sel.c=p.c;sel.f=p.f;msg('Sesión iniciada. Confirma tu reserva.');go('reservar');pedir(p.c,p.f,p.h)}else{msg('Hola, '+u.nombre+'.');go(u.rol==='admin'?'admin':'reservar')}}
+const forms={
+ async login(d){db=load();const u=db.users.find(x=>x.email===d.get('email').trim().toLowerCase());
+  if(!u||u.hash!==await hash(d.get('pw'),u.salt)){msg('Correo o contraseña incorrectos.','err');return render()}entrar(u)},
+ async registro(d){db=load();const email=d.get('email').trim().toLowerCase();
+  if(db.users.some(x=>x.email===email)){msg('Ese correo ya tiene una cuenta. Usa Ingresar.','err');return render()}
+  if(d.get('pw').length<6){msg('La contraseña debe tener al menos 6 caracteres.','err');return render()}
+  const salt=rnd(8),u={id:'u'+rnd(5),nombre:d.get('nombre').trim(),email,rol:'cliente',salt,hash:await hash(d.get('pw'),salt)};db.users.push(u);save();entrar(u)},
+ cancha(d){const id=d.get('id'),o={nombre:d.get('nombre').trim(),tarifa:+d.get('tarifa')||0,ini:+d.get('ini'),fin:+d.get('fin')};
+  if(!o.nombre||!(o.ini>=0)||!(o.fin<=24)||o.ini>=o.fin){msg('Revisa los datos: el nombre es obligatorio y la hora de inicio debe ser menor que la de término.','err');return render()}
+  db=load();if(id)Object.assign(db.canchas.find(x=>x.id===id),o);else db.canchas.push({id:'c'+rnd(4),activa:true,...o});save();msg('Cancha guardada.');render()},
+ reglas(d){db=load();db.cfg.antic=Math.max(0,+d.get('antic')||0);save();msg('Regla de cancelación guardada.');render()}};
+const act={
+ pedir:d=>pedir(d.c,d.f,+d.h),
+ salir(){ses=null;st.set(S,'');msg('Cerraste sesión.');go('reservar')},
+ tab(d){at=d.id;render()},
+ async cancel(d){db=load();const r=db.reservas.find(x=>x.id===d.id);if(!r||r.u!==ses)return;
+  if(!await ask('Cancelar reserva',`Se liberará el bloque ${fechaL(r.f)}, ${hr(r.h)}.`,'Cancelar reserva'))return;
+  db=load();db.reservas.find(x=>x.id===d.id).e='cancelada';save();msg('Reserva cancelada. El bloque quedó libre.');render()},
+ async acancel(d){if(!await ask('Cancelar reserva del cliente','El bloque quedará libre y la reserva se marcará como cancelada.','Cancelar reserva'))return;
+  db=load();db.reservas.find(x=>x.id===d.id).e='cancelada';save();msg('Reserva cancelada.');render()},
+ bloq(d){db=load();const c=db.canchas.find(x=>x.id===d.c);if(slotInfo(c,d.f,+d.h).r){msg('Ese bloque tiene una reserva vigente. Cancélala primero.','err');return render()}
+  db.bloqueos.push({c:d.c,f:d.f,h:+d.h,m:'Mantención'});save();msg('Bloque bloqueado: ya no se puede reservar.');render()},
+ desbloq(d){db=load();db.bloqueos=db.bloqueos.filter(x=>!(x.c===d.c&&x.f===d.f&&x.h===+d.h));save();msg('Bloque habilitado de nuevo.');render()},
+ toggle(d){db=load();const c=db.canchas.find(x=>x.id===d.id);c.activa=!c.activa;save();msg(c.activa?'Cancha publicada.':'Cancha desactivada: ya no aparece para los clientes.');render()}};
+app.onclick=e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset)};
+$('#nav').onclick=app.onclick;
+app.onsubmit=e=>{e.preventDefault();forms[e.target.dataset.f](new FormData(e.target))};
+app.onchange=e=>{const s=e.target.dataset.s,v=e.target.value;if(!s||!v)return;
+ if(s==='c')sel.c=v;else if(s==='f')sel.f=v;else if(s==='ac')asel.c=v;else asel.f=v;render()};
+addEventListener('hashchange',render);
+addEventListener('storage',()=>{db=load();render()});
+seed().then(render);
+</script></body></html>
